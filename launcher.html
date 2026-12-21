@@ -88,8 +88,8 @@
   function failPrivate(){
     var el=document.getElementById("boot");el.className="err";
     el.innerHTML='<div class="logo">&#937;</div><div class="ttl">Workspace unavailable</div>'+
-      '<div class="sub">The <b>'+OWNER+"/"+REPO+'</b> repository is private, so it can\u2019t be loaded.</div>'+
-      '<div class="sub" style="color:#9aa4b2">Make the repository public on GitHub, then reload \u2014 the launcher can only read public repos.</div>'+
+      '<div class="sub">This workspace can\u2019t be loaded right now.</div>'+
+      '<div class="sub" style="color:#9aa4b2">If it keeps failing, ask the owner to make it public, then reload.</div>'+
       '<button onclick="location.reload()">Reload</button>';
   }
 
