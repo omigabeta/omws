@@ -34,7 +34,7 @@
    To release: just upload a new index.html. The Action handles the rest. */
 (function(){
   "use strict";
-  var OWNER="omigabeta", REPO="omega-workspace", BRANCH="main", FILE="index.html";
+  var OWNER="omigabeta", REPO="omws", BRANCH="main", FILE="index.html";
   var CDN="https://cdn.jsdelivr.net/gh/"+OWNER+"/"+REPO+"@";
   var VER_URL=CDN+BRANCH+"/version.txt";
   function appUrl(sha){return CDN+(sha||BRANCH)+"/"+FILE;}
