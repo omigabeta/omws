@@ -36,7 +36,11 @@
   "use strict";
   var OWNER="omigabeta", REPO="omws", BRANCH="main", FILE="index.html";
   var CDN="https://cdn.jsdelivr.net/gh/"+OWNER+"/"+REPO+"@";
-  var VER_URL=CDN+BRANCH+"/version.txt";
+  // version.txt holds the latest commit id (kept current by the Stamp-version Action). Fetch it
+  // from raw.githubusercontent (fresh within minutes), NOT jsDelivr's @main — jsDelivr caches a
+  // branch path up to 12h, which is exactly why new pushes used to take so long to show up. The
+  // big index.html still loads from jsDelivr pinned to the exact commit, so it stays fast.
+  var VER_RAW="https://raw.githubusercontent.com/"+OWNER+"/"+REPO+"/"+BRANCH+"/version.txt";
   function appUrl(sha){return CDN+(sha||BRANCH)+"/"+FILE;}
   var CACHE="omws-app", K_SHA="omws_sha";
 
@@ -50,8 +54,16 @@
   function cachePut(text){return caches.open(CACHE).then(function(c){return c.put("app",new Response(text,{headers:{"Content-Type":"text/html; charset=utf-8"}}));}).catch(function(){});}
 
   function latestSha(){
-    return fetch(VER_URL,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("ver "+r.status);return r.text();})
-      .then(function(t){t=(t||"").trim();return t||null;});
+    // Try raw (fast, fresh, no API limit); if that's blocked, ask the GitHub API for the SHA;
+    // if both fail, return null and the launcher falls back to @main or the cached copy.
+    return fetch(VER_RAW,{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text();})
+      .then(function(t){t=(t||"").trim();if(t)return t;throw 0;})
+      .catch(function(){
+        return fetch("https://api.github.com/repos/"+OWNER+"/"+REPO+"/commits/"+BRANCH,{cache:"no-store",headers:{"Accept":"application/vnd.github.sha"}})
+          .then(function(r){if(!r.ok)throw 0;return r.text();})
+          .then(function(t){t=(t||"").trim();return /^[0-9a-f]{7,40}$/.test(t)?t:null;})
+          .catch(function(){return null;});
+      });
   }
   function fetchApp(sha){
     return fetch(appUrl(sha),{cache:"no-store"}).then(function(r){
